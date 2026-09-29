@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>既定環境マネージド化 事前影響確認手順書</title>
+<style>
+  :root{
+    --navy:#1a2b4a; --navy2:#24385e; --accent:#2e6fd8; --accent-l:#e8f0fc;
+    --red:#c0392b; --red-l:#fdeeec; --amber:#b9770e; --amber-l:#fdf5e6;
+    --green:#1e7a45; --green-l:#e9f7ef; --gray:#5a6472; --line:#d9dee6;
+    --bg:#f4f6f9; --card:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Yu Gothic UI","Meiryo",sans-serif; background:var(--bg); color:#222; line-height:1.75; font-size:15px;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px 60px;}
+  header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#2e4a7d 100%); color:#fff; padding:38px 20px 30px; margin-bottom:28px;}
+  header .inner{max-width:1080px; margin:0 auto;}
+  header .tag{display:inline-block; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35); border-radius:20px; padding:2px 14px; font-size:12.5px; margin-bottom:12px;}
+  header h1{font-size:26px; line-height:1.4; margin-bottom:10px;}
+  header p{font-size:13.5px; opacity:.9;}
+  h2{font-size:20px; color:var(--navy); border-left:6px solid var(--accent); padding-left:12px; margin:44px 0 16px;}
+  h3{font-size:16.5px; color:var(--navy2); margin:26px 0 10px;}
+  h4{font-size:15px; color:var(--navy2); margin:18px 0 8px;}
+  p{margin-bottom:10px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-bottom:18px;}
+  table{width:100%; border-collapse:collapse; margin:12px 0 18px; background:#fff; font-size:13.5px;}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top;}
+  th{background:var(--navy); color:#fff; font-weight:600; white-space:nowrap;}
+  tr:nth-child(even) td{background:#f8fafc;}
+  .callout{border-radius:8px; padding:14px 16px 14px 48px; margin:14px 0; position:relative; font-size:14px;}
+  .callout::before{position:absolute; left:14px; top:12px; font-size:20px;}
+  .co-red{background:var(--red-l); border:1px solid #eec7c2;}
+  .co-red::before{content:"⚠️";}
+  .co-amber{background:var(--amber-l); border:1px solid #f0dcb4;}
+  .co-amber::before{content:"📌";}
+  .co-green{background:var(--green-l); border:1px solid #bfe5cd;}
+  .co-green::before{content:"✅";}
+  .co-blue{background:var(--accent-l); border:1px solid #c3d7f5;}
+  .co-blue::before{content:"💡";}
+  .step{display:flex; gap:14px; margin:16px 0;}
+  .step-no{flex:0 0 44px; height:44px; border-radius:50%; background:var(--accent); color:#fff; font-weight:700; font-size:17px; display:flex; align-items:center; justify-content:center;}
+  .step-body{flex:1; background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px;}
+  .step-body h3{margin:0 0 8px; font-size:16px;}
+  code, .path{background:#eef1f6; border:1px solid #dde3ec; border-radius:4px; padding:1px 6px; font-family:Consolas,"Yu Gothic UI",monospace; font-size:13px;}
+  pre{background:#1e2430; color:#dce3ef; border-radius:8px; padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.6; margin:10px 0 16px; font-family:Consolas,monospace;}
+  ul,ol{margin:6px 0 12px 24px;}
+  li{margin-bottom:5px;}
+  a{color:var(--accent);}
+  .badge{display:inline-block; border-radius:4px; padding:1px 8px; font-size:12px; font-weight:600; white-space:nowrap;}
+  .b-red{background:var(--red-l); color:var(--red);}
+  .b-amber{background:var(--amber-l); color:var(--amber);}
+  .b-green{background:var(--green-l); color:var(--green);}
+  .b-blue{background:var(--accent-l); color:var(--accent);}
+  .toc{background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 22px; margin-bottom:24px;}
+  .toc ol{margin-left:20px;}
+  .small{font-size:12.5px; color:var(--gray);}
+  footer{margin-top:50px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:var(--gray);}
+  @media print{ body{background:#fff;} .card,.step-body{border-color:#bbb;} header{background:var(--navy);} }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <span class="tag">Copilot Studio エージェント共有制限プロジェクト ｜ 社外秘</span>
+    <h1>既定環境のマネージド環境化 ─ 事前影響確認手順書</h1>
+    <p>Power Platform 管理センターの共有制限(マネージド環境機能)適用に先立つ影響確認 ｜ 作成日: 2026年7月28日 ｜ 情報基準日: 2026年7月28日時点の Microsoft Learn 公開情報</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="toc">
+  <h3 style="margin-top:0;">目次</h3>
+  <ol>
+    <li><a href="#s1">本書の位置づけと背景</a></li>
+    <li><a href="#s2">結論サマリー ─ 影響の全体像</a></li>
+    <li><a href="#s3">前提知識 ─ マネージド環境で何が変わるか</a></li>
+    <li><a href="#s4">最重要論点 ─ ライセンス要件と2026年6月開始の準拠通知</a></li>
+    <li><a href="#s5">確認手順(STEP 1〜8)</a></li>
+    <li><a href="#s6">有効化後に設定するエージェント共有ルール(参考)</a></li>
+    <li><a href="#s7">ロールバック(解除)手順</a></li>
+    <li><a href="#s8">未確認事項・Microsoftへの確認推奨事項</a></li>
+    <li><a href="#s9">参考リンク集</a></li>
+  </ol>
+  <p class="small">確認結果は同梱の Excel「<b>マネージド環境有効化_事前影響確認結果一覧.xlsx</b>」に記入してください。本書の各STEP・確認項目番号(No.)とExcelの行が対応しています。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. 本書の位置づけと背景</h2>
+<div class="card">
+  <p>Copilot Studio エージェントの共有を統制する取り組みにおいて、これまでの経緯は以下のとおりです。</p>
+  <table>
+    <tr><th style="width:170px;">経緯</th><th>内容</th></tr>
+    <tr><td>Microsoft 365 管理センターの共有制限設定</td><td>設定したが期待どおりに制限されず<b>未解決</b>。共有メニューが表示されるだけでなく、<b>実際に共有し、共有先で利用できるところまで確認済み</b>(=表示上の残存ではなく実効性の問題)。</td></tr>
+    <tr><td>Microsoft サポート</td><td>問い合わせ中だが論点のかみ合わない回答が続いており、解決まで時間を要する見込み。</td></tr>
+    <tr><td>次の対策案(本書の対象)</td><td><b>Power Platform 管理センター(PPAC)の「共有制限」</b>で既定環境のエージェント共有を制限する。ただしこの機能は<b>マネージド環境専用</b>であり、現在テナント内のすべての環境(今回の対象である既定環境を含む)で<b>マネージド環境が有効になっていない</b>。</td></tr>
+  </table>
+  <p>マネージド環境の有効化は共有制限以外にも影響(特にライセンス要件)を伴うため、<b>有効化前に本書の確認項目を消化し、Go/No-Go を判断する</b>ことが本書の目的です。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 結論サマリー ─ 影響の全体像</h2>
+<div class="card">
+  <table>
+    <tr><th style="width:60px;">重要度</th><th style="width:260px;">影響領域</th><th>要点</th></tr>
+    <tr>
+      <td><span class="badge b-red">最重要</span></td>
+      <td>ライセンス要件(Power Apps / Power Automate)</td>
+      <td>マネージド環境で<b>アプリを実行する全ユーザー</b>および<b>単独のクラウドフローを実行する全ユーザー</b>に Premium 相当のスタンドアロンライセンスが必要になる。既定環境で E3 の標準権利の範囲で使われている既存アプリ・フローが準拠外になり得る。<b>2026年6月からエンドユーザーへのアプリ内通知が開始済み</b>のため、有効化すると利用者に通知が実際に表示される。</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-green">プラス材料</span></td>
+      <td>Copilot Studio 関連のライセンス</td>
+      <td>Microsoft Learn のライセンス文書に、マネージド環境の資格を含むライセンスとして「<b>Microsoft 365 Copilot の Copilot Studio(Copilot Studio に関連する機能のみ)</b>」が明記されている。当社は有償 M365 Copilot を全ユーザーに割当済みのため、<b>エージェント関連の利用はカバーされる見込み</b>。ただし「関連する機能のみ」の正確な範囲は要確認(→ <a href="#s8">8章</a>)。また、<b>アプリやエージェントの文脈でトリガーされるクラウドフローは、それぞれの Power Apps / Copilot Studio ライセンスでカバー</b>されると明記されている。</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-amber">中</span></td>
+      <td>週次ダイジェストメール</td>
+      <td>マネージド環境を含む週次の使用状況ダイジェストが <b>Power Platform 管理者/Dynamics 365 管理者ロールの全員</b>にメール送信される。不要なら環境単位の除外またはテナント全体の停止が可能。</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-green">低</span></td>
+      <td>共有制限そのもの</td>
+      <td>共有ルールは<b>共有操作を行う瞬間に適用</b>され、ルール設定前から共有済みの既存アクセスには影響しない。共有ルールを設定しなければ制限は掛からない(有効化しただけで共有が止まるわけではない)。反映まで最大1時間。</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-green">低</span></td>
+      <td>その他のマネージド環境機能</td>
+      <td>IP ファイアウォール、CMK、ソリューションチェッカー強制、メーカーウェルカムコンテンツ等は「利用可能になる」だけで、<b>個別に設定しない限り挙動は変わらない</b>のが原則。ただし有効化ダイアログの初期値は画面で要確認(STEP 5)。</td>
+    </tr>
+  </table>
+  <div class="callout co-red">
+    <b>Go/No-Go の分水嶺はライセンスです。</b>既定環境に「E3 のみのユーザーが使っている Power Apps アプリ」「単独トリガー(スケジュール/自動)のフロー」がどれだけあるかの棚卸し結果(STEP 2〜4)が、実質的な判断材料になります。エージェント共有制限という目的に対して、既定環境全体のアプリ・フロー利用がライセンス準拠通知の対象になる、という「目的と副作用の非対称」が本件の本質です。
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 前提知識 ─ マネージド環境で何が変わるか</h2>
+<div class="card">
+  <p>マネージド環境は「プレミアム管理機能のスイート」であり、有効化すると以下の機能が<b>構成可能</b>になります(自動で全部有効になるわけではありません)。</p>
+  <table>
+    <tr><th style="width:280px;">機能</th><th>今回の関係</th></tr>
+    <tr><td><b>共有制限</b>(アプリ/フロー/エージェント)</td><td><span class="badge b-blue">本命</span> 今回の目的。エージェント専用の共有ルール4種を設定可能(→ <a href="#s6">6章</a>)。</td></tr>
+    <tr><td>週次の使用状況の分析情報(ダイジェスト)</td><td>管理者へのメール配信。テナントレベル分析の有効化が前提。</td></tr>
+    <tr><td>環境グループ / 既定の環境ルーティング</td><td>複数環境の一括統制。将来の拡張オプション(今回は単一環境設定で可)。</td></tr>
+    <tr><td>データポリシー(ME限定の追加DLP)/ デスクトップフローDLP</td><td>設定しなければ現行DLPのまま。</td></tr>
+    <tr><td>ソリューションチェッカーの強制 / メーカーウェルカムコンテンツ / Copilotによるアプリ説明生成</td><td>有効化ダイアログに設定欄あり。初期値を画面で確認(STEP 5)。</td></tr>
+    <tr><td>IPファイアウォール / IP Cookieバインド / CMK / ロックボックス / 拡張バックアップ / App Insightsエクスポート / VNetサポート / アプリ単位の条件付きアクセス / マスクルール ほか</td><td>個別設定・追加要件(Dataverse容量等)が必要なものが多く、設定しない限り無関係。</td></tr>
+  </table>
+  <h3>有効化の基本情報</h3>
+  <ul>
+    <li><b>必要ロール:</b> Microsoft Entra ID の <b>Power Platform 管理者</b>または Dynamics 365 管理者。<b>Global Reader では有効化・編集不可</b>(閲覧は可)。委任管理者・環境管理者セキュリティロールでもマネージド環境プロパティは変更不可。</li>
+    <li><b>Dataverse 要件:</b> 運用/サンドボックス/試用環境ではマネージド化に Dataverse が必要(既定環境は通常 Dataverse あり。STEP 1 で確認)。</li>
+    <li><b>操作:</b> PPAC &gt; 管理 &gt; 環境 &gt; 対象環境の「…」&gt; <b>マネージド環境の有効化</b>。PowerShell でも可。</li>
+    <li><b>解除:</b> PowerShell で <code>protectionLevel = "Basic"</code> に戻すことで無効化可能(→ <a href="#s7">7章</a>)。</li>
+    <li><b>注意:</b> 環境のコピー/復元操作は、ソースと宛先でマネージド環境プロパティが一致している必要がある。</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 最重要論点 ─ ライセンス要件と2026年6月開始の準拠通知</h2>
+<div class="card">
+  <h3>4-1. 要件の原文整理(Microsoft Learn「マネージド環境のライセンス」)</h3>
+  <table>
+    <tr><th style="width:300px;">対象</th><th>要件</th></tr>
+    <tr><td>マネージド環境で<b>アプリを実行する全ユーザー</b></td><td>Power Apps Premium / Power Automate Premium / Premium 使用権付き Dynamics 365 Enterprise のいずれかが必要。アプリごとの従量課金メーター(ペイアズユーゴー)でも可(ただし Power Apps 分のみ)。</td></tr>
+    <tr><td>マネージド環境で<b>クラウドフローを実行する全ユーザー</b></td><td>同上(Premium 系ライセンスまたはフロープラン)。</td></tr>
+    <tr><td><b>アプリ内・エージェント文脈でトリガーされるフロー</b></td><td>それぞれの Power Apps / <b>Microsoft Copilot Studio</b> スタンドアロンライセンスで<b>カバーされる</b>(単独ライセンス不要)。</td></tr>
+    <tr><td>両方使うユーザー</td><td>Premium ライセンスは<b>どちらか1つで両方の要件を充足</b>(二重に不要)。</td></tr>
+    <tr><td>マネージド環境の資格を含むライセンス</td><td>Power Apps Premium / Power Automate Premium / Microsoft Copilot Studio / <b>Microsoft 365 Copilot の Copilot Studio(Copilot Studio に関連する機能のみ)</b> / Power Pages / Dynamics 365 Premium・Enterprise・Team Members / Customer Insights、および各従量課金メーター。</td></tr>
+  </table>
+  <div class="callout co-blue">
+    <b>当社への当てはめ(仮説):</b>全ユーザーに有償 M365 Copilot 割当済み → <b>Copilot Studio エージェントの作成・利用・エージェント文脈のフロー</b>はマネージド環境でもカバーされる見込み。一方、<b>Power Apps アプリの利用</b>と<b>単独トリガーのフロー実行</b>は M365 Copilot ではカバーされない読み(「Copilot Studio に関連する機能のみ」の文言)。この解釈はプロジェクトの前提に関わるため、Microsoft への確認を推奨(→ <a href="#s8">8章</a>)。
+  </div>
+  <h3>4-2. ライセンス準拠通知のタイムライン(既に開始済み)</h3>
+  <table>
+    <tr><th style="width:150px;">時期</th><th>内容</th></tr>
+    <tr><td>2026年3月〜</td><td>管理者向け事前通知(Microsoft 365 メッセージセンター)。4月以降 PPAC の「アクション &gt; 推奨事項」にも表示。</td></tr>
+    <tr><td><b>2026年6月〜</b></td><td><b>エンドユーザー向けアプリ内通知が開始。</b>適切なライセンスの無いユーザーがマネージド環境の Power Apps アプリを開くと通知が表示され、通知から<b>「ライセンスの要求」</b>が可能(要求は管理者に届く: PPAC「アクション &gt; 推奨事項」/ M365 管理センター「課金 &gt; ライセンス &gt; 要求」)。</td></tr>
+    <tr><td>現在(2026年7月)</td><td>上記が稼働中。<b>既定環境をマネージド化した瞬間から、ライセンス不足のアプリ利用者に通知が出る前提で計画する</b>必要がある。Microsoft は「要件自体は新規ではなく、通知は既存ライセンス条項への準拠を支援するもの」と説明(=即時ブロックとは記載されていないが、将来の扱いは明記なし)。</td></tr>
+  </table>
+  <div class="callout co-amber">
+    <b>実務上のリスクはヘルプデスク負荷と心理的影響です。</b>1,000名規模で既定環境のアプリ利用者に通知が出始めると、問い合わせ・不安の連鎖が起きやすい。STEP 6 で「通知が出る対象者の見積り」と「周知文・FAQ の準備」を必ず行ってください。
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. 確認手順(STEP 1〜8)</h2>
+<p class="small">各STEPの確認結果は Excel の対応行(No.列)に記入してください。判定に迷う項目は「要追加確認」として8章のMicrosoft確認リストに送ってください。</p>
+
+<div class="step">
+  <div class="step-no">1</div>
+  <div class="step-body">
+    <h3>実施権限と環境の基本情報確認 <span class="small">(Excel No.1〜3)</span></h3>
+    <ol>
+      <li><b>ロール確認:</b> 有効化作業者が <b>Power Platform 管理者</b>ロールを保有しているか確認。現在 Global Reader ベースで調査している場合、<b>有効化フェーズでは権限昇格の依頼が必要</b>(調査は Global Reader のままで可)。依頼文例は既存の「調査・作成フェーズ別権限依頼文例」を流用。</li>
+      <li><b>既定環境の Dataverse 有無:</b> PPAC &gt; 管理 &gt; 環境 &gt; 既定環境 の詳細で Dataverse の有無・バージョンを確認(通常あり)。</li>
+      <li><b>環境の種類:</b> 「既定」であることを確認し、環境ID を Excel に記録(PowerShell 作業で使用)。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-no">2</div>
+  <div class="step-body">
+    <h3>既定環境のリソース棚卸し ─ アプリ <span class="small">(Excel No.4〜6)</span></h3>
+    <ol>
+      <li>PPAC &gt; 管理 &gt; 環境 &gt; 既定環境 &gt; <b>リソース &gt; Power Apps</b> でアプリ一覧を取得(件数・名前・所有者・最終更新)。Global Reader での棚卸しは既報のとおり可能。</li>
+      <li>PPAC &gt; <b>分析 &gt; Power Apps</b>(テナントレベル分析)で、各アプリの<b>月間アクティブ利用者数</b>を把握。</li>
+      <li>「そのアプリを使っているのは誰か(部門・人数)」を所有者ヒアリングで補完。<b>利用者ゼロ/長期未使用アプリ</b>は事前削除・整理の候補とする(通知対象を減らす)。</li>
+    </ol>
+    <p class="small">補足: PPAC「ライセンス &gt; Power Apps &gt; 概要 &gt; レポートのダウンロード」の<b>「マネージド環境でライセンスを必要とするユーザー」レポートはマネージド環境のみが対象</b>のため、有効化前の既定環境は載りません(有効化後の実測確認用。No.22)。</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-no">3</div>
+  <div class="step-body">
+    <h3>既定環境のリソース棚卸し ─ フロー・エージェント <span class="small">(Excel No.7〜9)</span></h3>
+    <ol>
+      <li>PPAC &gt; 環境 &gt; 既定環境 &gt; <b>リソース &gt; フロー</b> でクラウドフロー一覧を取得(件数・所有者・状態)。</li>
+      <li>各フローの<b>トリガー種別を分類</b>する:
+        <ul>
+          <li><span class="badge b-green">カバーされる</span> アプリ内から呼ばれるフロー / エージェント(Copilot Studio)の文脈で起動されるフロー・エージェントフロー</li>
+          <li><span class="badge b-red">Premium要件の対象</span> スケジュール実行・自動化トリガー(SharePoint 項目作成時等)の<b>単独フロー</b></li>
+        </ul>
+      </li>
+      <li>エージェントの棚卸し: Copilot Studio(既定環境)で作成済みエージェントの一覧・作成者・共有状況を記録。共有状況は今回の共有制限設計のベースラインにもなる。</li>
+    </ol>
+    <div class="callout co-amber">既報の「ゼロコスト連携パターン(SPリスト統一/キュー疎結合)」で作成した<b>自動化トリガーの単独フローは、マネージド環境では Premium 要件の対象に変わります</b>。E3 無償で確定していた整理は「非マネージド環境」前提だった点に注意。対象フローの数と実行ユーザー(所有者=実行コンテキスト)を必ず洗い出してください。</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-no">4</div>
+  <div class="step-body">
+    <h3>利用者ライセンスの突合と影響人数の見積り <span class="small">(Excel No.10〜12)</span></h3>
+    <ol>
+      <li>STEP 2〜3 で特定した「アプリ利用者」「単独フロー所有者」のうち、Power Apps Premium / Power Automate Premium / 対象 Dynamics 365 ライセンス保有者を M365 管理センター(課金 &gt; ライセンス)で突合。</li>
+      <li>差分 = <b>「マネージド化するとライセンス不足通知が出る想定人数」</b>としてExcelに記録。</li>
+      <li>不足分の対応方針を仮決めする: (a) アプリ・フローの廃止/整理 (b) 対象者への Premium 付与(円建て価格は既報のライセンス起点編を参照) (c) 従量課金(ペイアズユーゴー)の検討 (d) 許容(通知は出るが利用継続) ─ (d) は準拠上の位置づけを Microsoft に確認のこと。</li>
+      <li>M365 管理センターの<b>自動要求ポリシー</b>(ユーザーのライセンス要求を自動承認する仕組み)の設定状態も確認(意図せぬ自動割当→課金を防ぐ)。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-no">5</div>
+  <div class="step-body">
+    <h3>有効化ダイアログの設定項目と初期値の確認 <span class="small">(Excel No.13〜17)</span></h3>
+    <p>有効化時に表示される設定画面(後からも「マネージド環境の編集」で変更可)で、以下の各項目の<b>初期値を画面で実確認</b>し、意図した値に設定する:</p>
+    <ul>
+      <li><b>共有の管理(共有制限):</b> アプリ/フロー/エージェントの共有ルール。<b>共有を制限しない設定のままなら挙動は変わらない</b>。エージェントの目標設定値は <a href="#s6">6章</a> のとおり。</li>
+      <li><b>使用状況の分析情報:</b> 「毎週の電子メールダイジェストにこの環境を含める」のオン/オフ。含めると <b>Power Platform 管理者・Dynamics 365 管理者ロールの全員</b>に週次メールが届く(受信者追加も可、テナント全体の停止は PowerShell <code>disableAdminDigest</code>)。テナントレベル分析が無効だと分析情報は出ない。</li>
+      <li><b>ソリューションチェッカーの適用:</b> ブロックに設定するとソリューションのインポートが検証結果次第で止まる。当面は強制しない設定を推奨(既存運用への影響回避)。</li>
+      <li><b>メーカーウェルカムコンテンツ:</b> 作成者向け案内の表示。市民開発禁止方針に沿った案内を出す用途にも使えるが、今回は任意。</li>
+      <li>上記以外の項目(Copilot 設定等)が画面にある場合はスクリーンショットを取得し、初期値のまま変更しないことを原則とする。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-no">6</div>
+  <div class="step-body">
+    <h3>エンドユーザー通知への備え(周知・ヘルプデスク) <span class="small">(Excel No.18〜19)</span></h3>
+    <ol>
+      <li>STEP 4 の想定人数に基づき、<b>有効化前に</b>対象部門への周知文(「通知が表示されることがあるが、業務停止ではない」「ライセンスの要求ボタンは押す前に情シスへ」等)と社内FAQを準備。</li>
+      <li>ヘルプデスク(情シス窓口)に通知画面のスクリーンショットと一次回答をあらかじめ共有。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-no">7</div>
+  <div class="step-body">
+    <h3>ロールバック手順の事前確認 <span class="small">(Excel No.20〜21)</span></h3>
+    <ol>
+      <li><a href="#s7">7章</a> の PowerShell 解除手順を読み合わせ、実行者・実行条件(どうなったら戻すか)を決めておく。</li>
+      <li>共有ルールの反映には<b>最大1時間</b>のタイムラグがあるため、検証時の判定は設定後1時間以上おいて行うことをルール化。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-no">8</div>
+  <div class="step-body">
+    <h3>Go/No-Go 判定と実施 <span class="small">(Excel No.22〜25)</span></h3>
+    <ol>
+      <li>Excel の全項目の判定を揃え、<b>「重大(要対策)」がゼロ、または対策合意済み</b>であることを確認して有効化を実施。</li>
+      <li>実施は<b>業務影響の少ない時間帯</b>(夕方以降・週末)を推奨。手順: PPAC &gt; 管理 &gt; 環境 &gt; 既定環境「…」&gt; マネージド環境の有効化 &gt; STEP 5 で決めた設定値 &gt; 有効化。</li>
+      <li>有効化後の実測確認: (a) エージェント共有制限の動作検証(<b>実際に共有操作を行いエラーになることまで確認</b> ─ M365側の教訓)、(b) 既存アプリが通常どおり動くこと、(c) 翌月に「マネージド環境でライセンスを必要とするユーザー」レポートをダウンロードし想定人数と突合。</li>
+      <li>Microsoft サポートケース(M365 管理センター側の共有制限不具合)には、本対応を実施した旨と日時を追記し、切り分け情報として共有。</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. 有効化後に設定するエージェント共有ルール(参考)</h2>
+<div class="card">
+  <p>PPAC &gt; 管理 &gt; 環境 &gt; 既定環境 &gt; <b>マネージド環境の編集</b> &gt; 「共有の管理」セクションで設定。エージェント専用のルールは以下の4つです。</p>
+  <table>
+    <tr><th style="width:330px;">設定項目</th><th>意味</th><th style="width:180px;">推奨(共有を最小化する場合)</th></tr>
+    <tr><td>エージェント共有時に<b>「編集」権限</b>を付与できるようにする</td><td>オフにすると、所有者・編集者は<b>編集者としての個人共有が不可</b>になる(閲覧者共有には影響しない)。</td><td><b>オフ</b>(共同編集を認める場合のみオン)</td></tr>
+    <tr><td>エージェント共有時に<b>「閲覧者」権限</b>を付与できるようにする</td><td>オフにすると、<b>閲覧者としての個人・セキュリティグループ共有が不可</b>になる(編集者共有には影響しない)。</td><td>運用方針次第。<b>共有全面禁止に最も近い設定は「編集」「閲覧者」両方オフ</b></td></tr>
+    <tr><td><b>個人に限定して共有</b>(セキュリティグループなし)</td><td>閲覧者共有を個人のみに限定し、セキュリティグループ共有を禁止。</td><td>閲覧者共有を許す場合はオン</td></tr>
+    <tr><td>各エージェントにアクセスできる<b>閲覧者の人数を制限</b></td><td>上記「個人に限定」選択時に、閲覧者の最大人数を数値で制御。</td><td>小さい値(例: 5〜20)</td></tr>
+  </table>
+  <div class="callout co-blue">
+    <b>重要な仕様(再掲):</b>共有ルールは共有操作時に適用され、<b>設定前から共有済みの既存アクセスは剥がれません</b>。ルール違反状態のエージェントは「共有解除のみ可」になります。既存共有の整理は棚卸し(STEP 3)に基づき手動で実施してください。また、これは既報「エージェント共有制限設定の期待乖離調査」で整理した M365 管理センター側設定(組織全体共有リンクの制限のみ)とは<b>別系統の、個別共有そのものを制御できる設定</b>です。
+  </div>
+  <h4>PowerShell での設定例(UI の代替)</h4>
+  <pre># 例1: エージェントのセキュリティグループ共有を禁止し、閲覧者を20人に制限
+$environment = Get-AdminPowerAppEnvironment -EnvironmentName &lt;EnvironmentId&gt;
+$governanceConfiguration = $environment.Internal.properties.governanceConfiguration
+$governanceConfiguration.settings.extendedSettings | Add-Member -MemberType NoteProperty -Name 'bot-limitSharingMode' -Value "ExcludeSharingToSecurityGroups" -Force
+$governanceConfiguration.settings.extendedSettings | Add-Member -MemberType NoteProperty -Name 'bot-maxLimitUserSharing' -Value "20" -Force
+Set-AdminPowerAppEnvironmentGovernanceConfiguration -EnvironmentName &lt;EnvironmentId&gt; -UpdatedGovernanceConfiguration $governanceConfiguration
+
+# 例2: 編集者としての個人共有をオフ
+$governanceConfiguration.settings.extendedSettings | Add-Member -MemberType NoteProperty -Name 'bot-authoringSharingDisabled' -Value True -Force
+Set-AdminPowerAppEnvironmentGovernanceConfiguration -EnvironmentName &lt;EnvironmentId&gt; -UpdatedGovernanceConfiguration $governanceConfiguration</pre>
+  <p class="small">共有制限に違反する共有操作時のエラーメッセージには、組織独自のガバナンス案内文(問い合わせ先など)を PowerShell で設定して表示させることも可能です(ガバナンスエラーメッセージ設定)。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. ロールバック(解除)手順</h2>
+<div class="card">
+  <p>マネージド環境は PowerShell で無効化できます(<code>protectionLevel</code> を <code>Basic</code> に戻す)。解除前に、マネージド環境機能(共有制限等)を使用していないことを確認してください。</p>
+  <pre>$UpdatedGovernanceConfiguration = [pscustomobject]@{
+    protectionLevel = "Basic"
+}
+Set-AdminPowerAppEnvironmentGovernanceConfiguration -EnvironmentName &lt;EnvironmentID&gt; -UpdatedGovernanceConfiguration $UpdatedGovernanceConfiguration</pre>
+  <ul>
+    <li>解除すれば、マネージド環境に紐づくライセンス要件・準拠通知の前提(「マネージド環境として有効にした環境のみがスコープ」)から外れます。</li>
+    <li>解除の実行にも Power Platform 管理者ロールと Power Apps 管理用 PowerShell モジュール(<code>Microsoft.PowerApps.Administration.PowerShell</code>)が必要です。</li>
+    <li>共有制限だけを外したい(マネージドは維持)場合は、6章の PowerShell で <code>bot-limitSharingMode</code> を <code>noLimit</code> に戻す方法もあります。</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. 未確認事項・Microsoft への確認推奨事項</h2>
+<div class="card">
+  <p>以下は公開ドキュメントだけでは確定できなかった事項です。<b>分からないことは分からないと明示</b>し、有効化判断に影響するものは事前にサポート/営業経由で確認することを推奨します。</p>
+  <table>
+    <tr><th style="width:40px;">#</th><th>確認事項</th><th style="width:230px;">当社への影響</th></tr>
+    <tr><td>1</td><td>「Microsoft 365 Copilot の Copilot Studio(<b>Copilot Studio に関連する機能のみ</b>)」がマネージド環境の資格に含まれる、の正確な範囲。全ユーザー M365 Copilot 保有の当社で、<b>エージェントの利用・共有・エージェントフローがライセンス準拠通知の対象外になるか</b>。</td><td>エージェント運用の前提。Go/No-Go には直結しないが費用計画に影響。</td></tr>
+    <tr><td>2</td><td>ライセンス準拠通知は現時点で「通知」であり利用ブロックではないと読めるが、<b>将来ブロック(強制)に移行する計画の有無</b>。</td><td>不足ライセンスを「許容」とする選択肢の成立性。</td></tr>
+    <tr><td>3</td><td>エンドユーザー通知を管理側で<b>抑止・カスタマイズできるか</b>(公開ドキュメントに記載を確認できず)。</td><td>周知・ヘルプデスク負荷の見積り。</td></tr>
+    <tr><td>4</td><td>既定環境をマネージド化した場合に固有の制約・非推奨事項の有無(公開ドキュメント上、既定環境のマネージド化自体は否定されていない。既定環境ルーティング等はむしろ既定環境のマネージド化が前提)。</td><td>実施可否の最終確認。</td></tr>
+    <tr><td>5</td><td>Teams(Dataverse for Teams)環境で作られたエージェント・アプリがある場合の共有ルールの適用範囲(「チームに公開」は制限対象外という仕様の当社への影響)。</td><td>抜け道の有無の確認。</td></tr>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. 参考リンク集(Microsoft Learn ほか)</h2>
+<div class="card">
+  <ul>
+    <li><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/managed-environment-overview" target="_blank" rel="noopener">マネージド環境の概要</a></li>
+    <li><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/managed-environment-enable" target="_blank" rel="noopener">マネージド環境を有効にする(権限・手順・PowerShell 有効化/無効化)</a></li>
+    <li><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/managed-environment-licensing" target="_blank" rel="noopener">マネージド環境のライセンス(要件・準拠通知 FAQ・レポート取得手順)</a></li>
+    <li><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/managed-environment-sharing-limits" target="_blank" rel="noopener">共有を制限する(アプリ/フロー/エージェントの共有ルール・PowerShell)</a></li>
+    <li><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/managed-environment-usage-insights" target="_blank" rel="noopener">使用状況の分析情報(週次ダイジェストの受信者・除外方法)</a></li>
+    <li><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/view-license-consumption-issues" target="_blank" rel="noopener">ライセンス使用の表示(プレビュー)</a></li>
+    <li><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/security-and-governance" target="_blank" rel="noopener">Copilot Studio のセキュリティとガバナンス(編集者/閲覧者権限の定義)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-share-bots" target="_blank" rel="noopener">Share agents with other users(エージェント共有の仕様)</a></li>
+    <li><a href="https://go.microsoft.com/fwlink/?linkid=2085130" target="_blank" rel="noopener">Microsoft Power Platform ライセンスガイド(PDF・対象ライセンス一覧の一次情報)</a></li>
+  </ul>
+</div>
+
+<footer>
+  本書は 2026年7月28日時点の Microsoft Learn 公開情報(機械翻訳ページ含む)に基づき作成。ライセンスの最終判断は Microsoft Power Platform ライセンスガイドおよび Microsoft への直接確認を優先してください。<br>
+  Copilot Studio エージェント共有制限プロジェクト ─ 既定環境マネージド化 事前影響確認手順書 v1.0
+</footer>
+</div>
+</body>
+</html>
